@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coca-Cola Energy | Feel The Energy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --red: #E3000F;
+            --black: #0A0A0A;
+            --white: #FFFFFF;
+            --yellow: #F5E642;
+            --grey: #A0A0A0;
+            --card-bg: #111111;
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        /* Base Resets & Global Styles */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Grain Texture Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.04;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--black); }
+        ::-webkit-scrollbar-thumb { background: var(--red); border-radius: 10px; }
+
+        /* Typography */
+        h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 1px; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Reusable Components */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        
+        .cta-btn {
+            display: inline-block;
+            background: var(--red);
+            color: var(--white);
+            padding: 16px 32px;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.05);
+            animation: shake 0.3s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(1deg); }
+            75% { transform: rotate(-1deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .ghost-btn {
+            display: inline-block;
+            border: 2px solid var(--red);
+            padding: 14px 30px;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: var(--white);
+            transition: var(--transition);
+            border-radius: 4px;
+        }
+
+        .ghost-btn:hover { background: var(--red); }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        nav.scrolled {
+            background: rgba(10, 10, 10, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(227, 0, 15, 0.3);
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { font-family: var(--font-display); font-size: 1.8rem; color: var(--white); }
+        .logo span { color: var(--red); }
+
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { font-weight: bold; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; }
+        .nav-links a:hover { color: var(--red); }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            background: radial-gradient(circle at 70% 30%, #400000 0%, #0a0a0a 70%);
+            position: relative;
+            overflow: hidden;
+            padding-top: 80px;
+        }
+
+        .hero-content { position: relative; z-index: 10; width: 60%; }
+        
+        .hero h1 {
+            font-size: clamp(4rem, 10vw, 8rem);
+            line-height: 0.9;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--grey);
+            margin-bottom: 40px;
+            max-width: 500px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .hero-img-container {
+            position: absolute;
+            right: 5%;
+            top: 55%;
+            transform: translateY(-50%);
+            width: 35%;
+            z-index: 5;
+        }
+
+        .hero-img-container img {
+            width: 100%;
+            height: auto;
+            transform: rotate(15deg);
+            filter: drop-shadow(0 0 30px rgba(227, 0, 15, 0.6));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(15deg); }
+            50% { transform: translateY(-20px) rotate(12deg); }
+        }
+
+        /* Particle Canvas */
+        #sparks {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+        }
+
+        /* Social Proof Ticker */
+        .ticker-wrap {
+            background: var(--black);
+            border-top: 1px solid #222;
+            border-bottom: 1px solid #222;
+            padding: 20px 0;
+            overflow: hidden;
+        }
+
+        .ticker {
+            display: flex;
+            white-space: nowrap;
+            animation: ticker 30s linear infinite;
+        }
+
+        .ticker span {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .ticker em { color: var(--red); font-style: normal; }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Product Grid */
+        .products { padding: 100px 0; background: #050505; }
+        .section-title { text-align: center; font-size: 4rem; color: var(--red); margin-bottom: 60px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 40px 20px;
+            text-align: center;
+            border: 1px solid #222;
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--red);
+            box-shadow: 0 10px 30px rgba(227, 0, 15, 0.2);
+        }
+
+        .card img {
+            width: 150px;
+            margin-bottom: 30px;
+            transition: var(--transition);
+        }
+
+        .card:hover img { transform: scale(1.1); }
+        .card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .card p { font-size: 0.9rem; color: var(--grey); margin-bottom: 25px; }
+
+        /* Stats Section */
+        .stats { background: #1A0000; padding: 80px 0; text-align: center; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-top: 50px;
+        }
+        .stat-item h4 { font-size: 5rem; color: var(--yellow); line-height: 1; }
+        .stat-item p { text-transform: uppercase; font-weight: bold; font-size: 0.8rem; letter-spacing: 2px; }
+
+        /* Ingredients */
+        .ingredients { background: var(--white); color: var(--black); padding: 100px 0; }
+        .ingredients-flex { display: flex; gap: 60px; margin-top: 50px; }
+        .ing-block { flex: 1; }
+        .ing-block span { font-size: 2.5rem; display: block; margin-bottom: 15px; }
+        .ing-block h4 { 
+            font-size: 1.8rem; 
+            margin-bottom: 10px; 
+            position: relative;
+            display: inline-block;
+        }
+        .ing-block h4::after {
+            content: ""; position: absolute; bottom: -5px; left: 0;
+            width: 40px; height: 3px; background: var(--red);
+        }
+        .disclaimer { margin-top: 60px; font-size: 0.75rem; color: #777; }
+
+        /* Video Section */
+        .video-section { padding: 100px 0; background: radial-gradient(circle, #111 0%, #000 100%); }
+        .video-container { display: flex; align-items: center; gap: 60px; }
+        .video-text { flex: 1; }
+        .video-placeholder {
+            flex: 1.2;
+            aspect-ratio: 16/9;
+            background: linear-gradient(45deg, #222, #000);
+            border: 1px solid #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .play-btn {
+            width: 80px; height: 80px; background: var(--red); border-radius: 50%;
+            display: flex; justify-content: center; align-items: center;
+            transition: var(--transition);
+        }
+        .play-btn::after {
+            content: ""; border-style: solid; border-width: 10px 0 10px 20px;
+            border-color: transparent transparent transparent white; margin-left: 5px;
+        }
+        .video-placeholder:hover .play-btn { transform: scale(1.2); }
+
+        /* Testimonials */
+        .testimonials { background: var(--white); color: var(--black); padding: 100px 0; }
+        .testimonial-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; margin-top: 50px; }
+        .test-card { 
+            padding: 30px; border-left: 4px solid var(--red); 
+            background: #f9f9f9; box-shadow: 0 5px 15px rgba(0,0,0,0.05); 
+        }
+        .stars { color: var(--red); margin-bottom: 15px; }
+        .test-card blockquote { font-style: italic; margin-bottom: 20px; font-size: 1.1rem; }
+        .test-card cite { font-weight: bold; font-style: normal; color: var(--red); }
+
+        /* Store Finder & CTA */
+        .store-finder { background: var(--red); padding: 100px 0; text-align: center; }
+        .store-finder h2 { font-size: 5rem; margin-bottom: 40px; }
+        .search-box {
+            display: flex; max-width: 600px; margin: 0 auto 50px;
+            background: white; padding: 5px; border-radius: 4px;
+        }
+        .search-box input {
+            flex: 1; border: none; padding: 15px; font-size: 1rem; outline: none;
+        }
+        .search-box input:focus { box-shadow: 0 0 15px rgba(255,255,255,0.8); }
+        .search-box button {
+            background: var(--black); color: white; border: none;
+            padding: 0 30px; font-family: var(--font-display); font-size: 1.2rem; cursor: pointer;
+        }
+        .retailers { display: flex; justify-content: center; gap: 20px; }
+        .retailer { background: rgba(255,255,255,0.2); padding: 10px 25px; border-radius: 50px; font-weight: bold; font-size: 0.8rem; }
+
+        /* Newsletter */
+        .newsletter { background: var(--black); padding: 80px 0; text-align: center; }
+        .newsletter h2 { color: var(--red); font-size: 3rem; margin-bottom: 10px; }
+        .newsletter p { color: var(--grey); margin-bottom: 30px; }
+        .newsletter form { display: flex; justify-content: center; gap: 10px; max-width: 500px; margin: 0 auto; }
+        .newsletter input { 
+            padding: 15px; background: #111; border: 1px solid #333; color: white; flex: 1; 
+        }
+        #form-msg { color: var(--yellow); font-family: var(--font-display); font-size: 1.5rem; margin-top: 20px; display: none; }
+
+        /* Footer */
+        footer { background: var(--black); padding: 80px 0 30px; position: relative; border-top: 2px solid var(--red); }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 50px; margin-bottom: 50px; }
+        .footer-logo { font-size: 2rem; margin-bottom: 20px; }
+        .footer-col h5 { font-family: var(--font-display); font-size: 1.2rem; margin-bottom: 20px; color: var(--red); }
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 10px; }
+        .footer-col ul li a { color: var(--grey); transition: 0.3s; }
+        .footer-col ul li a:hover { color: var(--white); }
+        .socials { display: flex; gap: 20px; font-size: 1.5rem; margin-top: 20px; }
+        .bottom-bar { text-align: center; color: #444; font-size: 0.8rem; border-top: 1px solid #111; padding-top: 30px; }
+
+        /* Animations */
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile Optimization */
+        @media (max-width: 1024px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+            .hero-content { width: 100%; text-align: center; }
+            .hero-btns { justify-content: center; }
+            .hero-img-container { position: relative; width: 60%; right: auto; top: auto; transform: none; margin: 40px auto 0; }
+            .hero { height: auto; padding: 150px 0 80px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .video-container { flex-direction: column; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .nav-links { display: none; }
+            .grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .ingredients-flex { flex-direction: column; gap: 30px; }
+            .testimonial-grid { grid-template-columns: 1fr; }
+            .retailers { flex-wrap: wrap; }
+            .hero h1 { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="container nav-content">
+            <a href="#" class="logo">COCA-COLA <span>ENERGY</span></a>
+            <div class="nav-links">
+                <a href="#products">Products</a>
+                <a href="#story">Story</a>
+                <a href="#find">Find a Store</a>
+                <a href="#find" class="cta-btn" style="padding: 10px 20px; font-size: 0.9rem;">Buy Now</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <canvas id="sparks"></canvas>
+        <div class="container">
+            <div class="hero-content">
+                <h1 id="hero-h1">FEEL THE<br>ENERGY</h1>
+                <p id="hero-p">Coca-Cola taste. Energy hit. Zero compromise. The first energy drink from Coca-Cola is here to power your grind.</p>
+                <div class="hero-btns" id="hero-btns">
+                    <a href="#find" class="cta-btn" aria-label="Find a store near you">Find a Store</a>
+                    <a href="#story" class="ghost-btn" aria-label="Watch the brand story video">Watch the Story</a>
+                </div>
+            </div>
+            <div class="hero-img-container">
+                <img src="https://images.ctfassets.net/866r7u67a660/3DkZ7j8i1XzM6eGk0G8m6s/1b4d009e5c464b73b5e4c5f94d9a5b3a/coca-cola-energy-can.png" alt="Coca-Cola Energy Can" onerror="this.src='https://via.placeholder.com/400x800/E3000F/FFFFFF?text=ENERGY+CAN'">
+            </div>
+        </div>
+    </section>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span>⚡ <em>80mg</em> CAFFEINE</span>
+            <span>🔴 REAL COCA-COLA TASTE</span>
+            <span>⚡ AVAILABLE IN 4 FLAVOURS</span>
+            <span>🔴 NO SUGAR OPTION</span>
+            <span>⚡ OVER 5M CANS SOLD</span>
+            <span>🔴 AS SEEN AT GLASTONBURY</span>
+            <span>⚡ <em>80mg</em> CAFFEINE</span>
+            <span>🔴 REAL COCA-COLA TASTE</span>
+            <span>⚡ AVAILABLE IN 4 FLAVOURS</span>
+            <span>🔴 NO SUGAR OPTION</span>
+            <span>⚡ OVER 5M CANS SOLD</span>
+            <span>🔴 AS SEEN AT GLASTONBURY</span>
+        </div>
+    </div>
+
+    <section id="products" class="products">
+        <div class="container">
+            <h2 class="section-title reveal">Pick Your Hit</h2>
+            <div class="grid">
+                <div class="card reveal">
+                    <img src="https://via.placeholder.com/150x300/E3000F/FFFFFF?text=ORIGINAL" alt="Energy Original">
+                    <h3>Original</h3>
+                    <p>The classic taste you love, charged up.</p>
+                    <a href="#find" class="cta-btn" style="width:100%; padding: 12px;">Find Near You</a>
+                </div>
+                <div class="card reveal">
+                    <img src="https://via.placeholder.com/150x300/111/FFFFFF?text=ZERO" alt="Energy Zero Sugar">
+                    <h3>Zero Sugar</h3>
+                    <p>Maximum energy, absolutely zero sugar.</p>
+                    <a href="#find" class="cta-btn" style="width:100%; padding: 12px;">Find Near You</a>
+                </div>
+                <div class="card reveal">
+                    <img src="https://via.placeholder.com/150x300/800020/FFFFFF?text=CHERRY" alt="Energy Cherry">
+                    <h3>Cherry</h3>
+                    <p>A bold twist of cherry for a fruity kick.</p>
+                    <a href="#find" class="cta-btn" style="width:100%; padding: 12px;">Find Near You</a>
+                </div>
+                <div class="card reveal">
+                    <img src="https://via.placeholder.com/150x300/400010/FFFFFF?text=C+ZERO" alt="Energy Cherry Zero">
+                    <h3>Cherry Zero</h3>
+                    <p>Sweet cherry hit, zero sugar guilt.</p>
+                    <a href="#find" class="cta-btn" style="width:100%; padding: 12px;">Find Near You</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="container">
+            <h2 style="font-size: 3rem;">What's Inside The Can</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <h4 class="counter" data-target="80">0</h4>
+                    <p>Caffeine (mg)</p>
+                </div>
+                <div class="stat-item">
+                    <h4 class="counter" data-target="250">0</h4>
+                    <p>Serving Size (ml)</p>
+                </div>
+                <div class="stat-item">
+                    <h4 class="counter" data-target="0">0</h4>
+                    <p>Sugar (Zero variant)</p>
+                </div>
+                <div class="stat-item">
+                    <h4 class="counter" data-target="4">0</h4>
+                    <p>Flavours Available</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="ingredients">
+        <div class="container">
+            <h2 class="reveal">Engineered For Energy</h2>
+            <div class="ingredients-flex">
+                <div class="ing-block reveal">
+                    <span>☕</span>
+                    <h4>Caffeine</h4>
+                    <p>Naturally sourced caffeine to keep you sharp and focused throughout your day or night.</p>
+                </div>
+                <div class="ing-block reveal">
+                    <span>💊</span>
+                    <h4>B-Vitamins</h4>
+                    <p>Essential vitamins B3 and B6 to support energy-yielding metabolism and reduce fatigue.</p>
+                </div>
+                <div class="ing-block reveal">
+  
